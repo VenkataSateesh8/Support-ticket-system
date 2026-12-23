@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/">&larr; All tickets</a></p>
+<div class="box pad">
+  <h2 style="margin-top:0">#{{ t.id }} {{ t.subject }}</h2>
+  <p><span class="badge {{ t.priority }}">{{ t.priority|label }}</span>
+     <span class="badge {{ t.status }}">{{ t.status|label }}</span></p>
+  <p>{{ t.description }}</p>
+  <p>Category: {{ t.category|label }}<br>
+     Customer: {{ names.get(t.customer_id|string, '-') }}<br>
+     Agent: {{ names.get(t.agent_id|string, '-') }}<br>
+     Created: {{ t.created_at|local }}<br>
+     Due: {{ t.due_at|local }}<br>
+     Resolved: {{ t.resolved_at|local }}</p>
+  {% if t.resolution_notes %}<p><b>Resolution:</b> {{ t.resolution_notes }}</p>{% endif %}
+</div>
+<h2>History</h2>
+<div class="box"><table>
+  <tr><th>When</th><th>Changed</th><th>From</th><th>To</th></tr>
+  {% for h in history %}
+  <tr><td>{{ h.changed_at|local }}</td>
+      <td>{{ 'Agent' if h.field == 'agent_id' else h.field|label }}</td>
+      <td>{{ '-' if h.old_value is none else (names.get(h.old_value) if h.field == 'agent_id' else h.old_value|label) }}</td>
+      <td>{{ names.get(h.new_value) if h.field == 'agent_id' else h.new_value|label }}</td></tr>
+  {% else %}<tr><td colspan="4">No changes yet.</td></tr>{% endfor %}
+</table></div>
+{% if comments %}<h2>Comments</h2>
+<div class="box pad">{% for c in comments %}<p><b>{{ names.get(c.author_id|string) }}</b> ({{ c.created_at|local }})<br>{{ c.body }}</p>{% endfor %}</div>{% endif %}
+{% endblock %}

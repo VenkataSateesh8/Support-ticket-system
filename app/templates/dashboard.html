@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="cards">
+  <div class="card"><b>{{ summary.total }}</b><span>Total tickets</span></div>
+  <div class="card"><b>{{ summary.total - summary.by_status.get('resolved', 0) - summary.by_status.get('closed', 0) }}</b><span>Still active</span></div>
+  <div class="card"><b>{{ summary.overdue }}</b><span>Overdue</span></div>
+  <div class="card"><b>{{ report.overall.resolved }}</b><span>Resolved (30 days)</span></div>
+  <div class="card"><b>{{ report.overall.sla_met_percent if report.overall.sla_met_percent is not none else '-' }}{{ '%' if report.overall.sla_met_percent is not none }}</b><span>Resolved on time</span></div>
+</div>
+
+<h2>Tickets</h2>
+<div class="filters">
+  <a href="/" class="{{ 'on' if not selected }}">All</a>
+  {% for s in statuses %}<a href="/?status={{ s }}" class="{{ 'on' if selected == s }}">{{ s|label }}</a>{% endfor %}
+</div>
+<div class="box"><table>
+  <tr><th>#</th><th>Subject</th><th>Customer</th><th>Priority</th><th>Status</th><th>Agent</th><th>Due</th></tr>
+  {% for t in tickets %}
+  <tr><td>{{ t.id }}</td><td><a href="/tickets/{{ t.id }}">{{ t.subject }}</a></td><td>{{ t.customer }}</td>
+      <td><span class="badge {{ t.priority }}">{{ t.priority|label }}</span></td>
+      <td><span class="badge {{ t.status }}">{{ t.status|label }}</span></td>
+      <td>{{ t.agent or '-' }}</td><td>{{ t.due_at|local }}</td></tr>
+  {% else %}<tr><td colspan="7">No tickets to show. Run: python demo.py</td></tr>{% endfor %}
+</table></div>
+
+<h2>Resolution report by agent (last 30 days)</h2>
+<div class="box"><table>
+  <tr><th>Agent</th><th>Resolved</th><th>Average hours</th><th>On time</th></tr>
+  {% for a in report.by_agent %}
+  <tr><td>{{ a.agent_name }}</td><td>{{ a.resolved }}</td><td>{{ a.avg_resolution_hours }}</td><td>{{ a.sla_met_percent }}%</td></tr>
+  {% else %}<tr><td colspan="4">Nothing resolved yet.</td></tr>{% endfor %}
+</table></div>
+<p><a href="/api/reports/resolution.csv">Download report (CSV)</a></p>
+{% endblock %}
