@@ -10,7 +10,10 @@ REST API built with Python, Flask and MySQL.
 
 ## Quick start (Windows)
 Double-click `start.bat`. The dashboard opens in your browser.
-For sample tickets, open a second window in this folder and run `python demo.py`.
+On the dashboard you can create tickets or click **Add sample tickets**. Open a
+ticket to assign it, change its priority or status, resolve it and comment.
+The pages send every change through the REST API. (`python demo.py` also adds
+samples from the command line.)
 
 ## Setup
 Needs Python 3.9+ and MySQL 8 installed. No MySQL password is needed.

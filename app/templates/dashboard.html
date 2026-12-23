@@ -8,6 +8,23 @@
   <div class="card"><b>{{ report.overall.sla_met_percent if report.overall.sla_met_percent is not none else '-' }}{{ '%' if report.overall.sla_met_percent is not none }}</b><span>Resolved on time</span></div>
 </div>
 
+<h2>New ticket</h2>
+<div class="box pad">
+  <form method="post" action="{{ url_for('web.new_ticket') }}">
+    <div class="row">
+      <div class="wide"><label for="subject">Subject</label><input id="subject" name="subject" maxlength="200" required></div>
+      <div><label for="customer">Customer</label><select id="customer" name="customer_id">{% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+      <div><label for="category">Category</label><select id="category" name="category">{% for c in categories %}<option value="{{ c }}" {{ 'selected' if c == 'general' }}>{{ c|label }}</option>{% endfor %}</select></div>
+      <div><label for="priority">Priority</label><select id="priority" name="priority">{% for p in priorities %}<option value="{{ p }}" {{ 'selected' if p == 'medium' }}>{{ p|label }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="row">
+      <div class="wide"><label for="description">Description</label><textarea id="description" name="description" rows="2" maxlength="5000" required></textarea></div>
+      <button>Create ticket</button>
+    </div>
+  </form>
+  <form method="post" action="{{ url_for('web.samples') }}"><button class="light">Add sample tickets</button></form>
+</div>
+
 <h2>Tickets</h2>
 <div class="filters">
   <a href="/" class="{{ 'on' if not selected }}">All</a>
@@ -20,7 +37,7 @@
       <td><span class="badge {{ t.priority }}">{{ t.priority|label }}</span></td>
       <td><span class="badge {{ t.status }}">{{ t.status|label }}</span></td>
       <td>{{ t.agent or '-' }}</td><td>{{ t.due_at|local }}</td></tr>
-  {% else %}<tr><td colspan="7">No tickets to show. Run: python demo.py</td></tr>{% endfor %}
+  {% else %}<tr><td colspan="7">No tickets to show. Create one above or add sample tickets.</td></tr>{% endfor %}
 </table></div>
 
 <h2>Resolution report by agent (last 30 days)</h2>

@@ -96,6 +96,28 @@ class TicketApiTest(unittest.TestCase):
             self.assertEqual(res.status_code, 200)
             self.assertNotIn("<script>x", res.text)
 
+    def test_web_forms(self):
+        def post(url, **form):
+            res = self.api.post(url, data=form, follow_redirects=True)
+            self.assertEqual(res.status_code, 200, url)
+            return res.text
+
+        post("/samples")
+        self.assertEqual(self.api.get("/api/reports/summary").json["total"], 6)
+        page = post("/tickets/new", subject="Web ticket", description="d",
+                    customer_id="4", category="general", priority="low")
+        self.assertIn("Web ticket", page)
+        post("/tickets/7/assign", agent_id="auto")
+        post("/tickets/7/status", status="in_progress")
+        post("/tickets/7/priority", priority="urgent")
+        post("/tickets/7/comments", author_id="4", body="Any news?")
+        post("/tickets/7/status", status="resolved", resolution_notes="Done")
+        ticket = self.api.get("/api/tickets/7").json
+        self.assertEqual((ticket["status"], ticket["priority"]), ("resolved", "urgent"))
+        self.assertIn("Cannot assign", post("/tickets/7/assign", agent_id="2"))
+        res = self.api.post("/samples", headers={"Origin": "http://evil.example"})
+        self.assertEqual(res.status_code, 403)
+
     def test_validation_errors(self):
         self.assertEqual(self.api.post("/api/tickets", json={}).status_code, 400)
         self.assertEqual(self.api.get("/api/tickets?page=abc").status_code, 400)

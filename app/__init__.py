@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask, jsonify
 from mysql.connector import Error as MySQLError
 from werkzeug.exceptions import HTTPException
@@ -10,6 +12,7 @@ def create_app(overrides=None):
     app.config.from_object(Config)
     app.config.update(overrides or {})
     app.json.sort_keys = False
+    app.secret_key = os.urandom(24)   # signs the on-page messages
 
     from .routes import reports, tickets, users, web
     app.register_blueprint(users.bp, url_prefix="/api/users")

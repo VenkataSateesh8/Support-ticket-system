@@ -14,6 +14,48 @@
      Resolved: {{ t.resolved_at|local }}</p>
   {% if t.resolution_notes %}<p><b>Resolution:</b> {{ t.resolution_notes }}</p>{% endif %}
 </div>
+{% if t.status != 'closed' %}
+<h2>Actions</h2>
+<div class="box pad">
+  {% if t.status != 'resolved' %}
+  <form class="row" method="post" action="{{ url_for('web.ticket_action', ticket_id=t.id, action='assign') }}">
+    <div><label for="agent">Assign to</label><select id="agent" name="agent_id"><option value="auto">Auto (least busy agent)</option>
+      {% for u in users if u.role == 'agent' %}<option value="{{ u.id }}" {{ 'selected' if u.id == t.agent_id }}>{{ u.name }}</option>{% endfor %}</select></div>
+    <button>Assign</button>
+  </form>
+  <form class="row" method="post" action="{{ url_for('web.ticket_action', ticket_id=t.id, action='priority') }}">
+    <div><label for="priority">Priority</label><select id="priority" name="priority">{% for p in priorities %}<option value="{{ p }}" {{ 'selected' if p == t.priority }}>{{ p|label }}</option>{% endfor %}</select></div>
+    <button>Change priority</button>
+  </form>
+  {% endif %}
+  {% if 'resolved' in next_statuses %}
+  <form class="row" method="post" action="{{ url_for('web.ticket_action', ticket_id=t.id, action='status') }}">
+    <input type="hidden" name="status" value="resolved">
+    <div class="wide"><label for="notes">Resolution notes</label><input id="notes" name="resolution_notes" maxlength="5000" required></div>
+    <button>Resolve</button>
+  </form>
+  {% endif %}
+  <div class="row">
+    {% for s in next_statuses if s != 'resolved' %}
+    <form method="post" action="{{ url_for('web.ticket_action', ticket_id=t.id, action='status') }}">
+      <input type="hidden" name="status" value="{{ s }}">
+      <button class="light">{{ 'Reopen' if t.status == 'resolved' and s == 'in_progress' else {'in_progress': 'Start progress', 'on_hold': 'Put on hold', 'closed': 'Close ticket'}[s] }}</button>
+    </form>
+    {% endfor %}
+  </div>
+</div>
+
+<h2>Add a comment</h2>
+<div class="box pad">
+  <form class="row" method="post" action="{{ url_for('web.ticket_action', ticket_id=t.id, action='comments') }}">
+    <div><label for="author">From</label><select id="author" name="author_id">
+      {% for u in users if u.role != 'customer' or u.id == t.customer_id %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}</select></div>
+    <div class="wide"><label for="body">Comment</label><input id="body" name="body" maxlength="5000" required></div>
+    <button>Add comment</button>
+  </form>
+</div>
+{% endif %}
+
 <h2>History</h2>
 <div class="box"><table>
   <tr><th>When</th><th>Changed</th><th>From</th><th>To</th></tr>

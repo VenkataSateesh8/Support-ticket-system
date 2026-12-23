@@ -1,4 +1,7 @@
-"""Add sample tickets through the REST API. Start run.py first."""
+"""Add sample tickets through the REST API.
+
+Use the dashboard button, or run this file while run.py is running.
+"""
 import json
 import sys
 from urllib.error import URLError
@@ -24,22 +27,28 @@ SAMPLES = [
     ("Question about plans", "general", "low", "open"),
 ]
 
-try:
+def add_samples(send, customer_id=4):
+    """Create the samples. send(method, path, body) must call the REST API."""
     for subject, category, priority, status in SAMPLES:
-        ticket = call("POST", "/tickets", {
+        ticket = send("POST", "/tickets", {
             "subject": subject, "description": subject + ". Please help.",
-            "category": category, "priority": priority, "customer_id": 4})
+            "category": category, "priority": priority,
+            "customer_id": customer_id})
         url = f"/tickets/{ticket['id']}"
         if status != "open":
-            call("PATCH", url + "/assign", {"auto": True})
+            send("PATCH", url + "/assign", {"auto": True})
         if status in ("in_progress", "on_hold"):
-            call("PATCH", url + "/status", {"status": status})
+            send("PATCH", url + "/status", {"status": status})
         if status in ("resolved", "closed"):
-            call("PATCH", url + "/status",
+            send("PATCH", url + "/status",
                  {"status": "resolved", "resolution_notes": "Issue fixed"})
         if status == "closed":
-            call("PATCH", url + "/status", {"status": "closed"})
-        print("Added:", subject)
-except URLError as error:
-    sys.exit(f"Could not add tickets ({error}). Is run.py running?")
-print("Done. Refresh http://127.0.0.1:5000")
+            send("PATCH", url + "/status", {"status": "closed"})
+
+
+if __name__ == "__main__":
+    try:
+        add_samples(call)
+    except URLError as error:
+        sys.exit(f"Could not add tickets ({error}). Is run.py running?")
+    print("Sample tickets added. Refresh http://127.0.0.1:5000")

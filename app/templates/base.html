@@ -32,10 +32,24 @@
   .resolved { background: #dcfce7; color: #166534; }
   .filters a { display: inline-block; margin: 0 6px 8px 0; padding: 4px 12px; border-radius: 99px; background: #fff; text-decoration: none; }
   .filters a.on { background: #1e3a5f; color: #fff; }
+  form { margin: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+  label { display: block; font-size: 13px; color: #6b7280; }
+  input, select, textarea { font: inherit; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; max-width: 100%; }
+  .wide { flex: 1 1 260px; }
+  .wide input, .wide textarea { width: 100%; }
+  button { font: inherit; padding: 8px 16px; border: 0; border-radius: 7px; background: #1e3a5f; color: #fff; cursor: pointer; }
+  button:hover { background: #2c527f; }
+  button.light { background: #e2e8f0; color: #1f2937; }
+  .msg { padding: 10px 16px; border-radius: 8px; margin-bottom: 16px; }
+  .msg.ok { background: #dcfce7; color: #166534; }
+  .msg.error { background: #fee2e2; color: #991b1b; }
 </style>
 </head>
 <body>
 <header><a href="/">Customer Support Desk</a></header>
-<main>{% block content %}{% endblock %}</main>
+<main>
+{% for kind, text in get_flashed_messages(with_categories=true) %}<div class="msg {{ kind }}">{{ text }}</div>{% endfor %}
+{% block content %}{% endblock %}</main>
 </body>
 </html>
